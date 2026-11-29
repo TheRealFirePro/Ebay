@@ -1,0 +1,67 @@
+{
+  "_comment": "Non-secret settings. Secrets (API keys, passwords) go in environment variables / GitHub secrets, never in this file.",
+
+  "ship_from": {
+    "name": "FirePro",
+    "company": "FirePro",
+    "street1": "8242 Vicar Dr",
+    "city": "San Antonio",
+    "state": "TX",
+    "zip": "78218",
+    "country": "US",
+    "phone": "6148310682",
+    "email": "therealfirepro@gmail.com"
+  },
+
+  "rmi_email": "RMI_Shipping@RMIHomes.org",
+  "cc_emails": ["therealfirepro@gmail.com"],
+  "send_when_no_orders": true,
+
+  "shippo_servicelevel_token": "ups_ground_saver",
+  "service_display_name": "UPS Ground Saver",
+  "_service_note": "CONFIRM WITH SHIPPO/UPS BEFORE GOING LIVE that Limited Quantity is accepted on UPS Ground Saver. If not, change to ups_ground / UPS Ground.",
+  "declare_dangerous_goods": false,
+  "_dg_note": "Shippo's UPS guidance: leave the hazmat flag OFF for qualifying Limited Quantity ground shipments. RMI applies the LQ mark on every box.",
+
+  "slip_message_html": "<b>FIRE</b>PRO is a small business, and we truly appreciate your business. If you’re happy with your purchase, please shop with us again and tell a friend. Your support means a lot to us!",
+  "slip_coupon_html": " As a thank you, any orders you or your referrals place by {coupon_end_text} will receive an additional 5% discount when you use the code <span class=\"code\">“{coupon_code}”</span>.",
+  "coupon_end_date": "2026-12-20",
+  "coupon_end_text": "December 20",
+  "_coupon_note": "After coupon_end_date the coupon sentence is left off the packing slips automatically. For a new coupon, update the code and both end fields.",
+  "coupon_code": "FIREPROREF5",
+  "slip_questions_line": "If you have any questions, please message us through our eBay store (firepro).",
+
+  "combine_max_per_box": 4,
+  "combined_box_small": [14, 6, 4],
+  "combined_box_large": [14, 12, 3],
+  "_combine_note": "RMI (Nov 28): any extinguishers in one order share a box, up to 4 per box (14x12x3; 2 singles use 14x6x4). Bundles are never split. 'extinguishers' = how many each SKU holds. combine:false = always its own box (Track Packs: 16-inch box). Weight = the units added together.",
+
+  "skus": {
+    "50":  {"name": "Element E50 Fire Extinguisher + Mounting Clip", "extinguishers": 1, "single": true, "box_in": [14, 3, 3], "weight_oz": 13,
+            "contents": [[1, "Element E50 Fire Extinguisher"], [1, "Mounting Clip"]]},
+    "100": {"name": "Element E100 Fire Extinguisher + Mounting Clip", "extinguishers": 1, "single": true, "box_in": [14, 3, 3], "weight_oz": 17,
+            "contents": [[1, "Element E100 Fire Extinguisher"], [1, "Mounting Clip"]]},
+    "500": {"name": "Element E50 Fire Extinguisher 2-Pack with 2 Mounting Clips", "extinguishers": 2, "box_in": [14, 6, 4], "weight_oz": 23,
+            "contents": [[2, "Element E50 Fire Extinguisher"], [2, "Mounting Clip"]]},
+    "550": {"name": "Element E50 Fire Extinguisher 2-Pack + 2 Magnetic Mounts + 2 Clips", "extinguishers": 2, "box_in": [14, 6, 4], "weight_oz": 29,
+            "contents": [[2, "Element E50 Fire Extinguisher"], [2, "Magnetic Mount"], [2, "Mounting Clip"]]},
+    "575": {"name": "Element E50 Fire Extinguisher 4-Pack + 4 Tactical Sleeves + 4 Clips", "extinguishers": 4, "box_in": [14, 12, 3], "weight_oz": 55,
+            "contents": [[4, "Element E50 Fire Extinguisher"], [4, "Tactical Sleeve"], [4, "Mounting Clip"]]},
+    "600": {"name": "Element E100 Fire Extinguisher 2-Pack with 2 Mounting Clips", "extinguishers": 2, "box_in": [14, 6, 4], "weight_oz": 31,
+            "contents": [[2, "Element E100 Fire Extinguisher"], [2, "Mounting Clip"]]},
+    "650": {"name": "Element E100 Fire Extinguisher 2-Pack + 2 Magnetic Mounts + 2 Clips", "extinguishers": 2, "box_in": [14, 6, 4], "weight_oz": 37,
+            "contents": [[2, "Element E100 Fire Extinguisher"], [2, "Magnetic Mount"], [2, "Mounting Clip"]]},
+    "675": {"name": "Element E100 Fire Extinguisher 4-Pack + 4 Tactical Sleeves + 4 Clips", "extinguishers": 4, "box_in": [14, 12, 3], "weight_oz": 72,
+            "contents": [[4, "Element E100 Fire Extinguisher"], [4, "Tactical Sleeve"], [4, "Mounting Clip"]]},
+    "200": {"name": "Element E50 Fire Extinguisher Track Pack + Roll Bar Mount + Decals", "extinguishers": 1, "combine": false, "box_in": [16, 9, 3], "weight_oz": 25,
+            "contents": [[1, "Element E50 Fire Extinguisher"], [1, "E50 Performance Roll-Bar Mount"], [1, "Track Safety Decal Sheet"], [1, "Mounting Clip"]]},
+    "400": {"name": "Element E100 Fire Extinguisher Track Pack + Roll Bar Mount + Decals", "extinguishers": 1, "combine": false, "box_in": [16, 9, 3], "weight_oz": 29,
+            "contents": [[1, "Element E100 Fire Extinguisher"], [1, "E100 Roll-Bar Mount"], [1, "Track Safety Decal Sheet"], [1, "Mounting Clip"]]},
+    "565": {"name": "Element E50 Fire Extinguisher 3-Pack + 3 Heavy Duty Mounts + 3 Clips", "extinguishers": 3, "box_in": [14, 12, 3], "weight_oz": 40,
+            "contents": [[3, "Element E50 Fire Extinguisher"], [3, "Heavy Duty Mount"], [3, "Mounting Clip"]]},
+    "665": {"name": "Element E100 Fire Extinguisher 3-Pack + 3 Heavy Duty Mounts + 3 Clips", "extinguishers": 3, "box_in": [14, 12, 3], "weight_oz": 52,
+            "contents": [[3, "Element E100 Fire Extinguisher"], [3, "Heavy Duty Mount"], [3, "Mounting Clip"]]},
+    "900": {"name": "Element E100 Fire Extinguisher + Seat Rail Mount", "extinguishers": 1, "box_in": [14, 6, 4], "weight_oz": 35,
+            "contents": [[1, "Element E100 Fire Extinguisher"], [1, "Seat Rail Mount"]]}
+  }
+}
