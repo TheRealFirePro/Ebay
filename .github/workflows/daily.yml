@@ -1,0 +1,57 @@
+name: FirePro daily RMI email
+
+on:
+  schedule:
+    # Mon-Fri 11:30 UTC = 5:30 am Central (winter) / 6:30 am Central (summer).
+    # Early on purpose: GitHub can start scheduled jobs late. Monday picks up Fri-Sun orders.
+    - cron: "30 11 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview (buys nothing) or live"
+        default: preview
+        type: choice
+        options: [preview, live]
+      email_to:
+        description: "preview only: send the preview email to this address"
+        required: false
+
+concurrency:
+  group: firepro-daily        # never two runs at once (prevents double labels)
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          EBAY_REFRESH_TOKEN: ${{ secrets.EBAY_REFRESH_TOKEN }}
+          SHIPPO_API_KEY: ${{ secrets.SHIPPO_API_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          CHROME_PATH: google-chrome
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.mode }}" = "live" ]; then
+            python firepro_daily.py --live
+          elif [ -n "${{ inputs.email_to }}" ]; then
+            python firepro_daily.py --email-to "${{ inputs.email_to }}"
+          else
+            python firepro_daily.py
+          fi
+      - name: Keep the PDFs for 30 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: firepro-run-${{ github.run_number }}
+          path: out/
+          retention-days: 30
