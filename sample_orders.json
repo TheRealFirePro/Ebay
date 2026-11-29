@@ -1,0 +1,46 @@
+{
+  "_comment": "Fake orders in eBay Fulfillment API format, for offline testing: python firepro_daily.py --sample sample_orders.json",
+  "orders": [
+    {
+      "orderId": "00-00001-00001",
+      "creationDate": "2026-11-27T15:12:00.000Z",
+      "orderFulfillmentStatus": "NOT_STARTED",
+      "orderPaymentStatus": "PAID",
+      "cancelStatus": {"cancelState": "NONE_REQUESTED"},
+      "fulfillmentStartInstructions": [{"shippingStep": {"shipTo": {
+        "fullName": "Sample Buyer One",
+        "contactAddress": {"addressLine1": "123 Sample Street", "addressLine2": "Apt 4", "city": "Austin", "stateOrProvince": "TX", "postalCode": "78701", "countryCode": "US"},
+        "primaryPhone": {"phoneNumber": "5125550100"}}}}],
+      "lineItems": [
+        {"lineItemId": "10001", "sku": "565", "title": "Element E50 Fire Extinguisher 3-Pack + 3 Heavy Duty Mounts + 3 Clips Car Home RV", "quantity": 1, "lineItemFulfillmentStatus": "NOT_STARTED"},
+        {"lineItemId": "10002", "sku": "100", "title": "Element E100 Fire Extinguisher + Mounting Clip Car Home RV", "quantity": 1, "lineItemFulfillmentStatus": "NOT_STARTED"}
+      ]
+    },
+    {
+      "orderId": "00-00002-00002",
+      "creationDate": "2026-11-28T20:40:00.000Z",
+      "orderFulfillmentStatus": "NOT_STARTED",
+      "orderPaymentStatus": "PAID",
+      "cancelStatus": {"cancelState": "NONE_REQUESTED"},
+      "fulfillmentStartInstructions": [{"shippingStep": {"shipTo": {
+        "fullName": "Sample Buyer Two",
+        "contactAddress": {"addressLine1": "500 Test Ave", "city": "Denver", "stateOrProvince": "CO", "postalCode": "80202", "countryCode": "US"}}}}],
+      "lineItems": [
+        {"lineItemId": "20001", "sku": "200", "title": "Element E50 Fire Extinguisher Track Pack + Roll Bar Mount + Decals Car Home RV", "quantity": 2, "lineItemFulfillmentStatus": "NOT_STARTED"}
+      ]
+    },
+    {
+      "orderId": "00-00003-00003",
+      "creationDate": "2026-11-29T09:05:00.000Z",
+      "orderFulfillmentStatus": "NOT_STARTED",
+      "orderPaymentStatus": "PAID",
+      "cancelStatus": {"cancelState": "NONE_REQUESTED"},
+      "fulfillmentStartInstructions": [{"shippingStep": {"shipTo": {
+        "fullName": "Sample Buyer Three",
+        "contactAddress": {"addressLine1": "9 Unknown Rd", "city": "Tulsa", "stateOrProvince": "OK", "postalCode": "74103", "countryCode": "US"}}}}],
+      "lineItems": [
+        {"lineItemId": "30001", "sku": "999", "title": "Listing with a wrong or missing SKU (tests the NEEDS ATTENTION path)", "quantity": 1, "lineItemFulfillmentStatus": "NOT_STARTED"}
+      ]
+    }
+  ]
+}
