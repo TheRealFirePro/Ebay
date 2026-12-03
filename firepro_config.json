@@ -13,6 +13,9 @@
     "email": "therealfirepro@gmail.com"
   },
 
+  "order_source": "shippo",
+  "_order_source_note": "shippo = orders imported by Shippo's eBay store connection (Shippo marks them shipped and sends tracking to eBay when a label is linked). ebay = eBay Fulfillment API, needs eBay developer keys.",
+
   "rmi_email": "RMI_Shipping@RMIHomes.org",
   "cc_emails": ["therealfirepro@gmail.com"],
   "send_when_no_orders": true,

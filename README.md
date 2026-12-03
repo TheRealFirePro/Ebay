@@ -59,9 +59,16 @@ In `firepro_config.json`:
    | `EBAY_CLIENT_SECRET` | eBay Cert ID |
    | `EBAY_REFRESH_TOKEN` | from `get_ebay_token.py` |
    | `SHIPPO_API_KEY` | start with the **test** key |
+   | `SHIPPO_LIVE_KEY` | the **live** key, used only to *read* the imported eBay orders while testing (test keys may not see store orders) |
    | `SMTP_USER` | the Gmail address |
    | `SMTP_PASSWORD` | the Gmail app password |
    | `MAIL_FROM` | optional, e.g. `FirePro Shipping <firepro.shipping@gmail.com>` |
+
+## Where the orders come from
+
+`order_source` in `firepro_config.json`:
+- `shippo` (default): Shippo's eBay store connection imports the orders. Labels bought for them are linked to the order, so Shippo marks it shipped and sends the tracking to eBay. No eBay developer keys needed (the `EBAY_*` secrets can stay empty).
+- `ebay`: reads orders and uploads tracking through the eBay Fulfillment API. Needs the `EBAY_*` secrets.
 
 ## Testing, then going live
 

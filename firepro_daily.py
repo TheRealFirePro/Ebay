@@ -2,8 +2,11 @@
 
 Every weekday morning:
   1. Pull every paid, unshipped eBay order (Monday therefore picks up Fri/Sat/Sun orders).
+     order_source "shippo" (default): the orders Shippo imports from the connected eBay store.
+     order_source "ebay": straight from the eBay Fulfillment API (needs eBay developer keys).
   2. Buy a 4x6 UPS label for each box through Shippo.
-  3. Upload the tracking number to eBay (marks the order shipped).
+  3. Mark the order shipped with tracking: Shippo does it for labels linked to an imported order
+     ("shippo"); the eBay API upload does it for "ebay".
   4. Build one 8.5x11 packing slip per order.
   5. Email RMI one message with labels.pdf (4x6) + packing-slips.pdf (8.5x11), CC FirePro.
 
@@ -147,7 +150,41 @@ class Shippo:
                 found.setdefault(t["metadata"], t)
         return found
 
-    def buy_label(self, cfg: dict, ship_to: dict, box: dict, metadata: str) -> dict:
+    def unshipped_store_orders(self) -> list[dict]:
+        """Paid, not yet shipped orders imported from the connected eBay store, in the same
+        shape as the eBay Fulfillment API orders the rest of this script uses."""
+        url, params = f"{SHIPPO_API}/orders/", {"order_status[]": "PAID", "shop_app": "eBay", "results": 100}
+        raw: list[dict] = []
+        while url:
+            r = requests.get(url, headers=self.h, params=params, timeout=TIMEOUT)
+            if r.status_code >= 300:
+                sys.exit(f"Shippo list orders failed ({r.status_code}): {r.text[:500]}")
+            data = r.json()
+            raw.extend(data.get("results", []))
+            url, params = data.get("next"), None
+        orders = []
+        for o in raw:
+            a = o.get("to_address") or {}
+            orders.append({
+                "orderId": o.get("order_number") or o["object_id"],
+                "_shippo_order": o["object_id"],
+                "creationDate": o.get("placed_at") or o.get("object_created"),
+                "lineItems": [{"lineItemId": li.get("object_id") or f"{o['object_id']}-{i}",
+                               "sku": (li.get("sku") or "").strip(), "quantity": int(li.get("quantity") or 1),
+                               "title": li.get("title") or ""}
+                              for i, li in enumerate(o.get("line_items") or [], 1)],
+                "fulfillmentStartInstructions": [{"shippingStep": {"shipTo": {
+                    "fullName": a.get("name", ""), "email": a.get("email", ""),
+                    "primaryPhone": {"phoneNumber": a.get("phone", "")},
+                    "contactAddress": {"addressLine1": a.get("street1", ""), "addressLine2": a.get("street2", ""),
+                                       "city": a.get("city", ""), "stateOrProvince": a.get("state", ""),
+                                       "postalCode": a.get("zip", ""), "countryCode": a.get("country", "US")},
+                }}}],
+            })
+        orders.sort(key=lambda o: o.get("creationDate") or "")
+        return orders
+
+    def buy_label(self, cfg: dict, ship_to: dict, box: dict, metadata: str, order_id: str = "") -> dict:
         extra = {}
         if cfg.get("declare_dangerous_goods"):
             extra["dangerous_goods"] = {"contains": True}
@@ -170,6 +207,7 @@ class Shippo:
         rate = min(rates, key=lambda x: float(x["amount"]))
         t = self._req("POST", "/transactions/", json={
             "rate": rate["object_id"], "label_file_type": "PDF_4x6", "async": False, "metadata": metadata,
+            **({"order": order_id} if order_id else {}),   # links the label: Shippo marks the order shipped
         })
         if t.get("status") != "SUCCESS":
             msgs = "; ".join(m.get("text", "") for m in t.get("messages", []))
@@ -391,8 +429,14 @@ def main() -> int:
 
     # 1. orders
     token = None
+    source = cfg.get("order_source", "shippo")
     if args.sample:
         orders = json.loads(args.sample.read_text(encoding="utf-8"))["orders"]
+    elif source == "shippo":
+        # Imported store orders belong to the live account. While testing with a test key,
+        # SHIPPO_LIVE_KEY (optional) is used only to READ them; labels are still test labels.
+        reader = env("SHIPPO_LIVE_KEY", required=False) or env("SHIPPO_API_KEY")
+        orders = Shippo(reader).unshipped_store_orders()
     else:
         token = ebay_access_token()
         orders = ebay_unshipped_orders(token)
@@ -425,9 +469,10 @@ def main() -> int:
                 t = existing.get(meta)
                 bought = t is None
                 if bought:
-                    t = shippo.buy_label(cfg, shippo_address_to(o), box, meta)
+                    link = o.get("_shippo_order", "") if (args.live and not shippo.test) else ""
+                    t = shippo.buy_label(cfg, shippo_address_to(o), box, meta, order_id=link)
                     total_cost += float(t.get("_cost", 0) or 0)
-                if args.live:
+                if args.live and source == "ebay":
                     try:
                         ebay_upload_tracking(token, oid, [(lid, q) for lid, _, q in box["items"]],
                                              t["tracking_number"])
