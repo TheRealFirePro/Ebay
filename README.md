@@ -74,7 +74,7 @@ In `firepro_config.json`:
 
 1. **Offline (no keys needed):** `python firepro_daily.py --sample sample_orders.json`. Check the packing slip PDF in `out/`.
 2. **Real orders, test labels:** with the **test** Shippo key, go to Actions → "FirePro daily RMI email" → Run workflow, set mode `preview` and email_to `your address`. This reads the real eBay orders and buys free *test* labels. Nothing is uploaded to eBay and RMI is not emailed. Check the email and the PDFs. The run's PDFs are also kept under the run's **Artifacts** for 30 days.
-3. **Go live:** replace the `SHIPPO_API_KEY` secret with the **live** key. From then on, the weekday schedule runs live automatically. While the test key is set, a scheduled run stops immediately without doing anything.
+3. **Go live:** replace the `SHIPPO_API_KEY` secret with the **live** key. From then on, the weekday schedule runs live automatically. While the test key is set (or no key at all), scheduled runs are skipped quietly.
 
 ## How it handles special cases
 - **Several extinguishers in one order** (RMI, Nov 28): they share a box, up to 4 extinguishers per box, one label per box. Bundles are never split (a 3-pack + a single = one box; a 4-pack + a single = two boxes). Box: one unit alone keeps its own box; 2 singles = 14x6x4; any other combination = 14x12x3. Weight = the units added together. The packing slip shows "Boxes: N" and a "Packing:" line saying what goes in which box.

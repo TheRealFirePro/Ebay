@@ -42,7 +42,13 @@ jobs:
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           CHROME_PATH: google-chrome
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.mode }}" = "live" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            # The weekday schedule only does something once the LIVE Shippo key is in place.
+            case "$SHIPPO_API_KEY" in
+              shippo_live_*) python firepro_daily.py --live ;;
+              *) echo "Not live yet (SHIPPO_API_KEY is not a live key): scheduled run skipped." ;;
+            esac
+          elif [ "${{ inputs.mode }}" = "live" ]; then
             python firepro_daily.py --live
           elif [ -n "${{ inputs.email_to }}" ]; then
             python firepro_daily.py --email-to "${{ inputs.email_to }}"
